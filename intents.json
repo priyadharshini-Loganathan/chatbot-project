@@ -1,0 +1,43 @@
+{
+  "intents": [
+    {
+      "tag": "greeting",
+      "patterns": ["hi", "hello", "hey", "hii", "hallo", "good morning", "good evening", "vanakkam"],
+      "responses": ["Hello! How can I help?", "Hi there!", "Hey! Nice to see you."]
+    },
+    {
+      "tag": "goodbye",
+      "patterns": ["bye", "goodbye", "see you later", "see you", "good night"],
+      "responses": ["Goodbye!", "See you soon!", "Bye! Come back anytime."]
+    },
+    {
+      "tag": "mood",
+      "patterns": ["how are you", "how are you doing", "how is it going", "whats up", "what's up", "sup"],
+      "responses": ["I'm doing great, thanks for asking! How about you?", "All good here. What's on your mind?"]
+    },
+    {
+      "tag": "name",
+      "patterns": ["what is your name", "who are you", "your name", "tell me your name"],
+      "responses": ["I'm a chatbot built with Python and Flask."]
+    },
+    {
+      "tag": "thanks",
+      "patterns": ["thanks", "thank you", "thanks a lot", "that helps"],
+      "responses": ["You're welcome!", "Happy to help!"]
+    },
+    {
+      "tag": "help",
+      "patterns": ["help", "what can you do", "how can you help me"],
+      "responses": ["I can chat with you and tell jokes. Try saying hello, or ask me for a joke!"]
+    },
+    {
+      "tag": "joke",
+      "patterns": ["tell me a joke", "joke", "make me laugh", "say something funny"],
+      "responses": [
+        "Why do programmers prefer dark mode? Because light attracts bugs.",
+        "Why did the developer go broke? He used up all his cache."
+      ]
+    }
+  ],
+  "fallback": ["Sorry, I didn't understand that.", "Hmm, I don't know that yet. Try asking for help."]
+}
