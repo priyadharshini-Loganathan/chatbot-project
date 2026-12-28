@@ -11,7 +11,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 load_dotenv()
 
 # If you ever get a "model not found" error, change this name
-MODEL_NAME = "gemini-helium"
+MODEL_NAME = "gemini-3.5-flash-lite"
 
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
@@ -53,6 +53,10 @@ def ask_ai(message, document_text=""):
             model=MODEL_NAME,
             contents=prompt,
         )
+        print("AI text:", response.text)
+        if not response.text:
+            print("AI full response:", response)
+            return "Sorry, the AI sent an empty answer. Please try again."
         return response.text
     except Exception as e:
         print("AI error:", e)

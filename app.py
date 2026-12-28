@@ -1,13 +1,23 @@
-from flask import Flask, jsonify, render_template, request
+import os
+import uuid
+
+from flask import Flask, jsonify, render_template, request, session
 from pypdf import PdfReader
 
 from chatbot import get_response
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024  # max upload: 10 MB
+app.secret_key = os.getenv("SECRET_KEY") or os.urandom(24)
 
-# Stores the text of the last uploaded PDF
-pdf_text = ""
+# PDF text for each visitor (key = a random visitor id)
+pdf_texts = {}
+
+
+def visitor_id():
+    if "vid" not in session:
+        session["vid"] = uuid.uuid4().hex
+    return session["vid"]
 
 
 @app.route("/")
@@ -17,8 +27,6 @@ def home():
 
 @app.route("/upload", methods=["POST"])
 def upload():
-    global pdf_text
-
     file = request.files.get("pdf")
     if file is None or not file.filename.lower().endswith(".pdf"):
         return jsonify({"message": "Please choose a PDF file."}), 400
@@ -36,7 +44,11 @@ def upload():
             {"message": "This PDF has no readable text. It may be a scanned PDF."}
         ), 400
 
-    pdf_text = text
+    # Keep memory small: forget the oldest upload after 50 visitors
+    if len(pdf_texts) > 50:
+        pdf_texts.pop(next(iter(pdf_texts)))
+
+    pdf_texts[visitor_id()] = text
     return jsonify(
         {"message": "PDF uploaded: " + file.filename + ". Ask me questions about it!"}
     )
@@ -44,9 +56,9 @@ def upload():
 
 @app.route("/chat", methods=["POST"])
 def chat():
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
     message = data.get("message", "")
-    reply = get_response(message, pdf_text)
+    reply = get_response(message, pdf_texts.get(visitor_id(), ""))
     return jsonify({"reply": reply})
 
 
